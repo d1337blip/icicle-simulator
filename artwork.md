@@ -1,0 +1,11 @@
+# Icicle simulator
+
+Static scenery made with the built-in imagegen tool. The scene lighting, ice, roof snow, water, and optical effects are rendered at runtime.
+
+## village.webp
+
+Wide 16:9 photographic background plate for a winter icicle simulator, beautiful cinematic view from an elevated chalet balcony at blue hour, looking across a snowy alpine forest toward a very small Swiss village in the lower third of the frame, warm amber glowing chalet windows and village lanterns shining scattered among dark forest trees, small elegant church with a thin steeple on the right third, snow dusted rooftops, valley framed at the very edges by some much nearer dark evergreen fir trees. Behind the village several distant jagged snow capped mountains receding into soft dusty blue haze. Realistic natural photography, shallow focus with soft lens bokeh, a sense of depth. Quiet cozy atmosphere, subtle narrow pale apricot glow on horizon. Soft cool slate BLUE evenly graded sky across top 45% with a little wispy cloud, NO moon, no stars, no sun, no falling snow particles. Top half is mostly quiet plain sky. Put mountain peaks halfway down the picture. Bottom edge is mostly dark evergreen forest. The centre is a distant valley. Use low contrast in the distance. No text, no logo, no borders, no people, NO icicles, no foreground props or window frames or railing or balcony in the picture.
+
+## lamp.webp
+
+A single exquisite old fashioned hanging alpine chalet porch lantern isolated on a transparent background, photorealistic cutout game asset. View straight on, at eye level. A deep dark oil rubbed antique bronze metal with a pitched gently curved four sided roof cap, a little round hanging ring aligned at centre on the very top, broad glass window panes with a single very bright warm glowing amber tungsten bulb inside, casting through the slightly frosted gold luminous window panes. warm gold glints reflected on handsome dark bronze edges. Plain classic elegant silhouette. Show the entire lamp bottom to top with no chain, no pedestal or stand, no extra objects or ornament, no snow, no background. Just the lamp and the little integral solid metal ring on top. No external glow outside the silhouette. Centered, fills frame with very small clear margin. Portrait 2:3 image.

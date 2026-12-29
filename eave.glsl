@@ -1,0 +1,42 @@
+// Granular snow over a weathered board. The lip recedes with snow water equivalent.
+varying vec2 point;
+uniform sampler2D channels;
+uniform float feed, span;
+void main(){
+  vec2 wide=(viewOrigin+point*viewSize)/frameSize+vec2(.5,0.);
+  float x=wide.x*frameSize.x/frameSize.y;
+  float y=1.-wide.y;
+  float speck=hash(gl_FragCoord.xy);
+  float ridge=noise2(vec2(x*7.,2.8))*.028+noise2(vec2(x*28.,4.5))*.008;
+  float h=.018+.068*snowpack+ridge+.004*noise2(vec2(x*133.,1.5));
+  float edge=.1405+.0028*noise2(vec2(x*93.,.3));
+  if(y>edge)discard;
+  vec2 s=vec2(x,y);
+  float grains=noise2(s*vec2(50.,850.));
+  float grain=noise2(vec2(x*5.,y*261.+noise2(s*14.)*3.));
+  vec3 timber=mix(vec3(.11,.063,.053),vec3(.41,.23,.115),grain*.54+grains*.45);
+  timber*=.49+.44*day;
+  timber+=vec3(.038,.036,.053);
+  timber*=.55+.45*smoothstep(.0,.018,y-h);
+  timber*=1.-.56*smoothstep(.127,.13,y);
+  vec2 z=metric(point-lightPos);
+  timber+=vec3(1.,.54,.22)*lampOn*.25*exp(-abs(z.x)*8.-abs(z.y)*2.);
+  float frost=noise2(s*vec2(125.,70.));
+  float mask=1.-smoothstep(h-.001,h+.0004,y-.005*frost);
+  vec3 snow=mix(vec3(.235,.37,.55),vec3(.8,.89,.99),day);
+  snow+=vec3(.27,.095,-.018)*twilight;
+  snow*=.936+.067*noise2(s*23.);
+  snow+=.033*noise2(s*91.);
+  float tx=(wide.x-.5)*frameSize.x/span+.5;
+  float width=texture2D(channels,vec2(fract(tx+.001*(frost-.5)),.5)).r;
+  float streak=noise2(vec2(tx*729.,y*92.-seconds*3.));
+  timber+=vec3(.18,.29,.38)*width*feed*(.35+.75*streak);
+  timber+=vec3(.75,.79,.8)*width*feed*smoothstep(.60,.93,streak);
+  timber+=vec3(.15,.21,.24)*width*smoothstep(.116,.142,y)*(.45+grains);
+  timber+=vec3(.23,.25,.28)*smoothstep(.133,.141,y)*frost;
+  snow*=1.01-.27*smoothstep(h-.039,h+.006,y)-.12*smoothstep(h-.008,h,y);
+  snow+=(speck-.5)*.066+(frost-.5)*.08+.033*noise2(s*58.);
+  snow+=pow(speck,98.)*day*.25;
+  snow+=lampColor*lampOn*.17*exp(-abs(z.x)*7.);
+  gl_FragColor=vec4(mix(timber,snow,mask),1.);
+}

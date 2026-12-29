@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Icicle Simulator</title>
+<meta name="theme-color" content="#10273c">
+<style>
+@font-face{font-family:"Fat";font-display:block;src:url(data:font/woff2;base64,{{font}}) format("woff2")}
+*{box-sizing:border-box}
+body{background:#0a192b;color:#fff8e9;font:15px system-ui;margin:0;overscroll-behavior:none;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas,footer{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#particles{pointer-events:none}
+footer{inset:auto 0 0;display:flex;height:auto;justify-content:space-between;align-items:flex-end;padding:76px max(3vw,20px) max(24px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#041323a6);pointer-events:none;transition:opacity .65s}
+nav,.readout{pointer-events:auto}
+nav{display:flex;align-items:center;gap:3px;padding:4px;border-radius:32px;background:#0b2137e8;box-shadow:0 3px 15px #071b3038;border:1px solid #f9dfab94}
+nav{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
+a{color:#ffdda2;text-underline-offset:3px}
+button{cursor:pointer;color:inherit;background:transparent;border:0;border-radius:24px;width:44px;height:44px;display:grid;place-items:center;font:600 15px system-ui}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+button:hover{background:#304052;color:#ffe8b9}
+button[aria-pressed=true],#jump{color:#ffda8d}
+button:focus-visible{outline:2px solid gold}
+[hidden],.off[aria-pressed=true],[aria-pressed=true] .off,[aria-pressed=false] .on{display:none}
+.readout{text-shadow:0 1px 5px #10283e;pointer-events:none}
+h1{font:clamp(26px,2.35vw,43px)/1.16 Fat,Georgia,serif;margin:0 0 4px}
+#conditions{font:600 14px/1.5 system-ui;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#status{color:#ffe1ab}
+.idle footer:not(:focus-within),.idle footer:not(:has(:focus-visible)){opacity:0}
+.idle footer *{pointer-events:none}
+.idle canvas{cursor:none!important}
+#tip{position:fixed;top:16%;left:50%;transform:translateX(-50%);border-radius:30px;background:#10273ce0;padding:9px 18px;color:white;font-size:14px;pointer-events:none;transition:opacity .4s;white-space:nowrap;opacity:0}
+#tip.show{opacity:1}
+dialog{color:inherit;background:#10273c;border:1px solid #f1d7a4;max-width:min(450px,94vw);max-height:89dvh;border-radius:24px;padding:23px 26px;line-height:1.5}
+dialog::backdrop{background:#06132750;backdrop-filter:blur(3px)}
+@media(min-width:960px){dialog{margin-left:2.5vw}dialog::backdrop{background:none;backdrop-filter:none}}
+dialog h2{font:30px Fat,Georgia,serif;margin:0 0 12px;color:#ffdda2}
+dialog p{margin:.8em 0}
+#done{float:right;font:28px Georgia}
+dl{display:grid;grid-template-columns:1fr auto;margin:0;padding:10px 0;border-block:1px solid #afc0d244;gap:3px}
+.sweep{display:flex;justify-content:space-between;color:#ffe2ad;font-weight:600}
+input{width:100%;accent-color:#ffcf86;margin:10px 0;cursor:pointer}
+dd{margin:0;color:#ffdfa0;font-variant-numeric:tabular-nums;text-align:right}
+small{color:#cce1f2;font-size:13px}
+#sorry{position:fixed;inset:20% 8% auto;text-align:center}
+@media(max-width:970px){
+  footer{padding:60px 18px calc(84px + env(safe-area-inset-bottom))}
+  nav{bottom:calc(15px + env(safe-area-inset-bottom))}
+  #conditions{font-size:13px}
+}
+@media(max-height:510px){
+  footer{padding:36px 15px 12px}
+  nav{bottom:10px}h1{font-size:22px}
+  button{width:37px;height:37px}
+  #status{display:none}
+  .macro #detail{font-size:12px}
+}
+@media(max-width:374px){nav{gap:0}button{width:39px;height:39px}}
+@media(prefers-reduced-motion:reduce){footer,#tip{transition:none}}
+
+#inspect,.lensBar{position:fixed;top:max(20px,env(safe-area-inset-top));display:flex;align-items:center;border-radius:30px;border:1px solid #f9dfab94;background:#0b2137ec;box-shadow:0 3px 15px #071b3038;pointer-events:auto}
+#inspect{width:auto;right:max(3vw,16px);gap:8px;padding:0 17px;color:#fff8e9;font-size:14px}
+#inspect svg,.lensBar #magnify{color:#ffda8d}
+#inspect:hover{background:#30465b}
+.lensBar{left:max(3vw,16px);height:44px}
+#number{min-width:22px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+#magnify{width:64px;position:relative}
+#magnify:before{content:"";height:22px;border-left:1px solid #ffffff52;position:absolute;left:0}
+#ruler{font:600 13px/1.85 system-ui;text-align:center;white-space:nowrap;border-bottom:2px solid currentColor;position:relative;margin-bottom:8px}
+#ruler:before,#ruler:after{content:"";position:absolute;bottom:0;height:6px;border-left:2px solid currentColor}
+#ruler:before{left:0}#ruler:after{right:0}
+#detail{font:600 15px/1.6 system-ui;font-variant-numeric:tabular-nums}
+#findFlow{position:fixed;top:max(76px,calc(env(safe-area-inset-top) + 54px));left:max(3vw,16px);height:38px;width:auto;pointer-events:auto;padding:0 15px;background:#0b2137db;color:#ffdda2;font-size:13px}
+body:not(.macro) .onlyMacro,.macro h1,.macro #status{display:none}
+.idle footer #inspect,.idle footer #findFlow,.idle footer .lensBar{pointer-events:none}
+@media(max-width:374px){#inspect{padding-inline:11px;font-size:13px;right:8px}.lensBar{left:8px}#magnify{width:53px}}
+@media(max-height:510px){#ruler{display:none}#inspect,.lensBar{top:10px;height:38px}}
+</style>
+<canvas id="scene" aria-label="Snow melting on the eaves above a mountain village. Tap an icicle to break it. Drag the lantern to light the ice."></canvas>
+<canvas id="particles" aria-hidden="true"></canvas>
+<p id="sorry" hidden>Icicles needs a browser with WebGL 2 enabled.</p>
+<div id="tip" role="status"></div>
+<footer>
+<button id="inspect" aria-pressed="false" title="Follow an icicle tip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="off" d="M10 7v6"/></svg><span id="inspectName">Close-up</span></button>
+<div class="lensBar onlyMacro" role="group" aria-label="Icicle close-up">
+<button id="prevIce" aria-label="Previous icicle" title="Previous icicle"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+<output id="number" aria-label="Icicle number"></output>
+<button id="nextIce" aria-label="Next icicle" title="Next icicle"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+<button id="magnify" title="Change magnification" aria-label="Change magnification">22×</button>
+</div>
+<button id="findFlow" class="onlyMacro" hidden>Find a dripping tip</button>
+<div class="readout"><h1>Icicles</h1><div class="onlyMacro" id="ruler"></div><div class="onlyMacro" id="detail"></div><div id="conditions"><span id="time"></span> · <span id="air"></span> <span id="status"></span></div></div>
+<nav aria-label="Icicle controls">
+<button id="pause" title="Pause" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="off" stroke-width="3.3" d="M8.5 6v12M15.5 6v12"/><path class="on" d="M7 5v14l11-7Z" fill="currentColor"/></svg></button>
+<button id="speed" title="Change cycle speed" aria-label="Change cycle speed">1×</button>
+<button id="jump" title="Go to night" aria-label="Go to night" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="off" d="M21 14A9 9 0 0 1 10 3 9.3 9.3 0 1 0 21 14Z"/><g class="on"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg></button>
+<button id="lamp" title="Switch lantern off" aria-label="Switch lantern off" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M6 10h12l-1 10H7Zm-2 0 8-6 8 6M6 21h12M11 4a2 2 0 1 1 2 0"/><path class="on" d="M12 14v2"/></svg></button>
+<button id="sound" title="Turn sound on" aria-label="Sound effects" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18 5.5a9 9 0 0 1 0 13"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+<button id="info" title="How the ice grows" aria-label="How the ice grows"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M11 11h1v6m-2 0h4M12 7h.1" stroke-width="2.2"/></svg></button>
+<button id="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</nav>
+</footer>
+<dialog aria-labelledby="about">
+<button id="done" aria-label="Close" autofocus>×</button>
+<h2 id="about">How the ice grows</h2>
+<p>Sunlight and heat from the house melt the roof snow. Water trickles through the snowpack for hours. When the eaves lose heat to cold air faster than sunlight warms them, some of that water freezes.</p>
+<label class="sweep" for="bias">Air temperature adjustment <output id="delta">0 °C</output></label>
+<input type="range" id="bias" step="0.1" min="-0.8" max="1" value="0">
+<dl>
+<dt>Local time and air</dt><dd id="actual"></dd>
+<dt>Snow water equivalent</dt><dd id="snow"></dd>
+<dt>Water draining to the eaves</dt><dd id="flow"></dd>
+<dt>Longest icicle</dt><dd id="longest"></dd>
+<dt>Ice from 1 m² of roof</dt><dd id="mass"></dd>
+</dl>
+<p>Look for the last few survivors in the afternoon shade. Drag the lantern through the scene, tap it to switch it off, or tap an icicle to break it. In Close-up, use the arrows to choose another tip and tap the magnification to zoom. The weather runs 12 times slower so you can follow each bead.</p>
+<small>The taper follows the <a href="https://mshort9.math.gatech.edu/papers/dissertation.pdf#page=66" target="_blank" rel="noopener">ideal dripping icicle</a> with a rounded tip and small surface ripples. A simplified <a href="https://www.cambridge.org/core/journals/journal-of-glaciology/article/model-of-icicle-growth/E24F016F722BF87ECBE54C994EFCFF60" target="_blank" rel="noopener">heat balance</a> sets the growth rate. Drops represent excess runoff. At 1×, a day lasts one minute in wide view.</small>
+</dialog>
+<img id="village" hidden alt="" src="village.webp"><img id="fixture" hidden alt="" src="lamp.webp">
+<script>
+/*code*/
+</script></html>
